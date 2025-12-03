@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kopi Tuku - Next Gen</title>
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CORE VARIABLES & THEMES --- */
+        :root {
+            --safe-bottom: 20px;
+            --border-radius: 24px;
+            --font-main: 'DM Sans', sans-serif;
+            --font-serif: 'DM Serif Display', serif;
+        }
+
+        /* MORNING THEME (05:00 - 11:00) */
+        body[data-time="morning"] {
+            --primary: #8D6E63; /* Warm Roast */
+            --primary-dark: #5D4037;
+            --bg-body: #FFF8E1; /* Light Cream */
+            --bg-card: #FFFFFF;
+            --text-main: #4E342E;
+            --text-muted: #8D847E;
+            --accent: #FFB74D;
+            --gradient: linear-gradient(135deg, #A1887F 0%, #6D4C41 100%); 
+            --glass-bg: rgba(255, 248, 225, 0.85);
+        }
+
+        /* AFTERNOON THEME (11:00 - 17:00) */
+        body[data-time="afternoon"] {
+            --primary: #6F4E37; /* Coffee */
+            --primary-dark: #3E2723;
+            --bg-body: #F5F5F5;
+            --bg-card: #FFFFFF;
+            --text-main: #2C2420;
+            --text-muted: #8D847E;
+            --accent: #D7CCC8;
+            --gradient: linear-gradient(135deg, #6F4E37 0%, #4E342E 100%);
+            --glass-bg: rgba(245, 245, 245, 0.85);
+        }
+
+        /* EVENING THEME (17:00 - 05:00) */
+        body[data-time="evening"] {
+            --primary: #7986CB; /* Twilight */
+            --primary-dark: #303F9F;
+            --bg-body: #1A1A2E;
+            --bg-card: #252540;
+            --text-main: #EAE6E3;
+            --text-muted: #9FA8DA;
+            --accent: #3949AB;
+            --gradient: linear-gradient(135deg, #283593 0%, #1A237E 100%);
+            --glass-bg: rgba(26, 26, 46, 0.85);
+        }
+
+        /* --- GLOBAL RESETS --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: var(--font-main);
+            background-color: #333; /* Desktop surrounding */
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+
+        /* --- IPHONE FRAME --- */
+        .phone-frame {
+            width: 393px;
+            height: 852px;
+            background: #000;
+            border-radius: 55px;
+            box-shadow: 0 0 0 4px #3a3a3a, 0 0 0 8px #1a1a1a, 0 20px 50px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+            border: 8px solid #222;
+        }
+
+        .dynamic-island {
+            width: 120px;
+            height: 35px;
+            background: black;
+            border-radius: 20px;
+            position: absolute;
+            top: 12px; left: 50%; transform: translateX(-50%);
+            z-index: 9999;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .dynamic-island.active {
+            width: 200px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+        }
+
+        .screen {
+            width: 100%; height: 100%;
+            background-color: var(--bg-body);
+            border-radius: 46px;
+            overflow: hidden;
+            position: relative;
+            transition: background-color 0.5s ease;
+        }
+
+        .app-content {
+            height: 100%;
+            overflow-y: auto;
+            padding: 60px 20px 100px 20px;
+            scrollbar-width: none;
+            scroll-behavior: smooth;
+        }
+        .app-content::-webkit-scrollbar { display: none; }
+
+        /* --- UI COMPONENTS --- */
+        
+        /* 1. VIRTUAL BARISTA (FAB) */
+        .barista-fab {
+            position: absolute;
+            bottom: 100px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: var(--bg-card);
+            border-radius: 50%;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 90;
+            cursor: pointer;
+            border: 2px solid var(--primary);
+            transition: transform 0.2s;
+        }
+        .barista-fab:active { transform: scale(0.9); }
+        .barista-face { font-size: 30px; }
+        
+        .barista-bubble {
+            position: absolute;
+            bottom: 170px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 16px;
+            border-bottom-right-radius: 4px;
+            font-size: 0.85rem;
+            max-width: 200px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            opacity: 0;
+            transform: translateY(10px) scale(0.9);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+            z-index: 91;
+        }
+        .barista-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+
+        /* HEADER */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px;
+        }
+        .logo { 
+            font-family: var(--font-serif); 
+            font-size: 1.8rem; 
+            color: var(--text-main);
+            transition: color 0.3s;
+        }
+        
+        /* Points Badge */
+        .points-badge {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            cursor: pointer;
+        }
+
+        /* 2. DAILY RITUAL (HERO CAROUSEL) */
+        .ritual-card {
+            background: var(--gradient);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            color: white;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            height: 180px; /* Fixed height for slide consistency */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .slide-content {
+            opacity: 0;
+            transform: translateX(20px);
+            transition: all 0.5s ease;
+            position: absolute;
+            top: 24px; left: 24px; right: 24px; bottom: 24px;
+        }
+        
+        .slide-content.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .ritual-card h2 {
+            font-family: var(--font-serif);
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            line-height: 1.1;
+        }
+        .ritual-card p { opacity: 0.9; font-size: 0.9rem; margin-bottom: 15px; }
+        .ritual-tag {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(5px);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        
+        .carousel-dots {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+        }
+        .dot {
+            width: 6px; height: 6px;
+            background: rgba(255,255,255,0.4);
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        .dot.active { width: 18px; background: white; border-radius: 3px; }
+
+
+        /* 3. MOOD SELECTOR */
+        .mood-section { margin-bottom: 30px; }
+        .mood-title { font-weight: 700; margin-bottom: 12px; color: var(--text-main); }
+        .mood-grid {
+            display: flex; gap: 12px; overflow-x: auto; padding-bottom: 5px;
+            scrollbar-width: none;
+        }
+        .mood-item {
+            min-width: 70px;
+            display: flex; flex-direction: column; align-items: center; gap: 5px;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: all 0.2s;
+        }
+        .mood-item.active { opacity: 1; transform: scale(1.1); }
+        .mood-emoji { font-size: 2rem; background: var(--bg-card); padding: 10px; border-radius: 50%; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .mood-label { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); }
+
+        /* 4. FLAVOR EXPLORER (Product Card) */
+        .product-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 16px;
+            display: flex; gap: 16px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            transition: transform 0.2s;
+            cursor: pointer;
+            position: relative;
+        }
+        .product-card:active { transform: scale(0.98); }
+        
+        .fav-btn-card {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: transparent;
+            border: none;
+            color: #ccc;
+            z-index: 5;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        /* Changed to Gold for Star */
+        .fav-btn-card.active { color: #FFC107; fill: #FFC107; transform: scale(1.1); }
+        
+        .p-img {
+            width: 80px; height: 80px;
+            background: var(--bg-body);
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem;
+            flex-shrink: 0;
+        }
+        .p-info { flex: 1; }
+        .p-title { font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
+        
+        /* Flavor Bars Mini */
+        .flavor-mini { display: flex; gap: 4px; margin-top: 6px; }
+        .flavor-dot { width: 6px; height: 6px; border-radius: 50%; background: #ddd; }
+        .flavor-dot.fill { background: var(--primary); }
+
+        /* 5. SHAKE BANNER */
+        .shake-banner {
+            background: var(--bg-card);
+            border: 2px dashed var(--primary);
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .shake-banner:active { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        /* 6. MODALS (Story Mode & Secret) */
+        .modal-overlay {
+            position: absolute; top:0; left:0; right:0; bottom:0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            z-index: 200;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.3s;
+            border-radius: 46px;
+            display: flex; align-items: flex-end;
+        }
+        .modal-overlay.open { opacity: 1; pointer-events: auto; }
+        
+        .modal-sheet {
+            width: 100%;
+            background: var(--bg-card);
+            border-top-left-radius: 30px;
+            border-top-right-radius: 30px;
+            padding: 30px;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+            max-height: 90%;
+            overflow-y: auto;
+        }
+        .modal-overlay.open .modal-sheet { transform: translateY(0); }
+
+        /* Flavor Radar (CSS Implementation) */
+        .flavor-radar {
+            display: flex; justify-content: space-between; margin: 20px 0;
+            background: var(--bg-body); padding: 15px; border-radius: 12px;
+        }
+        .radar-col { text-align: center; }
+        .radar-label { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 5px; }
+        .radar-bar-bg { width: 6px; height: 50px; background: #ddd; border-radius: 3px; position: relative; margin: 0 auto; }
+        .radar-bar-fill { position: absolute; bottom: 0; left: 0; width: 100%; background: var(--primary); border-radius: 3px; transition: height 1s; }
+
+        /* Custom Options Chips */
+        .custom-section { margin-bottom: 20px; }
+        .custom-title { font-size: 0.85rem; font-weight: 700; margin-bottom: 10px; color: var(--text-main); }
+        .custom-chips { display: flex; gap: 10px; flex-wrap: wrap; }
+        .custom-chip {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--bg-card);
+        }
+        .custom-chip.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Floating Pay Bar */
+        .floating-cart-bar {
+            position: absolute;
+            bottom: 90px; /* Above nav */
+            left: 20px; right: 20px;
+            background: var(--text-main);
+            color: white;
+            border-radius: 16px;
+            padding: 15px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 150;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .floating-cart-bar.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* 7. BREWING ANIMATION & SUCCESS */
+        .brew-container {
+            width: 120px; height: 160px; margin: 0 auto;
+            position: relative;
+        }
+        .cup {
+            width: 100px; height: 100px;
+            border: 4px solid var(--text-main);
+            border-radius: 0 0 50px 50px;
+            position: absolute; bottom: 0; left: 10px;
+            overflow: hidden;
+            background: white;
+        }
+        .liquid {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 0%;
+            background: var(--primary);
+            transition: height 3s ease-in-out;
+        }
+        .stream {
+            width: 6px; height: 0; background: var(--primary-dark);
+            position: absolute; top: 0; left: 47px;
+            transition: height 0.5s;
+        }
+        
+        /* Checkmark Animation */
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            70% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .success-check-anim {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        
+        /* Payment Selection Styles */
+        .payment-opt {
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .payment-opt.selected {
+            border-color: var(--primary);
+            background: var(--bg-body);
+            box-shadow: 0 0 0 1px var(--primary);
+        }
+        .payment-icon {
+            font-size: 1.5rem;
+        }
+        
+        /* History Styles */
+        .history-item {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .history-date { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; }
+        .history-id { font-weight: 700; font-size: 0.9rem; }
+        .history-price { font-weight: 700; color: var(--primary); }
+        .history-status {
+            font-size: 0.7rem; padding: 4px 8px; border-radius: 12px;
+            background: #E8F5E9; color: var(--success); font-weight: 600;
+        }
+        
+        /* Reward Card & BETTER BUTTON */
+        .reward-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .reward-info h4 { margin-bottom: 4px; font-size: 1rem; }
+        .reward-info p { font-size: 0.8rem; color: var(--text-muted); }
+        .pts-cost { font-weight: 700; color: var(--primary); font-size: 0.9rem; }
+
+        /* UPGRADED TUKAR BUTTON */
+        .btn-redeem {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(111, 78, 55, 0.3);
+            transition: all 0.2s;
+        }
+        .btn-redeem:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 5px rgba(111, 78, 55, 0.2);
+        }
+
+        /* UPGRADED CATEGORIES STYLE */
+        .categories-wrapper {
+            position: sticky;
+            top: -10px; /* Offset for padding */
+            z-index: 20;
+            background: var(--glass-bg); 
+            backdrop-filter: blur(10px);
+            margin: 0 -20px 20px -20px; /* Bleed to edges */
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .categories {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 0;
+            scrollbar-width: none;
+        }
+
+        .cat-chip {
+            padding: 10px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px; /* Squircle */
+            white-space: nowrap;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .cat-chip i {
+            width: 16px;
+            height: 16px;
+        }
+
+        .cat-chip.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(111, 78, 55, 0.25);
+        }
+
+        /* UTILS */
+        .btn {
+            background: var(--primary); color: white; border: none;
+            width: 100%; padding: 16px; border-radius: 16px;
+            font-weight: 700; font-size: 1rem; cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .hidden { display: none !important; }
+
+        /* NAV */
+        .bottom-nav {
+            position: absolute; bottom: 0; width: 100%;
+            background: var(--bg-card);
+            padding: 15px 0 30px;
+            display: flex; justify-content: space-around;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            z-index: 100;
+        }
+        .nav-item { 
+            background: none; border: none; color: var(--text-muted); 
+            display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 0.7rem; font-weight: 600;
+            cursor: pointer;
+        }
+        .nav-item.active { color: var(--primary); }
+    </style>
+</head>
+<body data-time="morning">
+
+<div class="phone-frame">
+    <div class="dynamic-island" id="dynamic-island"></div>
+    
+    <!-- Virtual Barista -->
+    <div class="barista-bubble" id="barista-msg">Halo Tetangga! 👋</div>
+    <div class="barista-fab" onclick="baristaInteraction()">
+        <div class="barista-face" id="barista-face">🧐</div>
+    </div>
+
+    <!-- Floating Pay Bar -->
+    <div class="floating-cart-bar" id="pay-bar" onclick="openPaymentModal()">
+        <div>
+            <div style="font-size:0.8rem; opacity:0.8;">Total Keranjang</div>
+            <div style="font-weight:700; font-size:1.1rem;" id="pay-bar-total">Rp 0</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-weight:600; font-size:0.9rem;">Bayar</span>
+            <div style="background:white; color:var(--text-main); width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center;">
+                <i data-lucide="arrow-right" size="18"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="screen">
+        <div class="app-content">
+            
+            <!-- HEADER -->
+            <header>
+                <div class="logo" id="secret-trigger" onclick="handleSecretTap()">Tuku.</div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <div class="points-badge" onclick="navTo('rewards')">
+                        <i data-lucide="star" size="12" fill="var(--primary)"></i>
+                        <span id="user-points">0 Pts</span>
+                    </div>
+                    <button style="background:none; border:none; color:var(--text-main);" onclick="toggleCart()">
+                        <i data-lucide="shopping-bag"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- HOME PAGE -->
+            <div id="page-home" class="page">
+                <!-- 2. Daily Ritual (CAROUSEL) -->
+                <div class="ritual-card" id="ritual-card" onclick="openStoryMode(0)">
+                    <div id="hero-slides-container">
+                        <!-- Slides injected by JS -->
+                    </div>
+                    <div class="carousel-dots" id="hero-dots">
+                        <!-- Dots injected by JS -->
+                    </div>
+                </div>
+
+                <!-- 3. Mood Selector -->
+                <div class="mood-section">
+                    <div class="mood-title">Lagi mood apa?</div>
+                    <div class="mood-grid">
+                        <div class="mood-item" onclick="filterByMood('happy')">
+                            <div class="mood-emoji">😄</div>
+                            <span class="mood-label">Happy</span>
+                        </div>
+                        <div class="mood-item" onclick="filterByMood('tired')">
+                            <div class="mood-emoji">😴</div>
+                            <span class="mood-label">Ngantuk</span>
+                        </div>
+                        <div class="mood-item" onclick="filterByMood('stress')">
+                            <div class="mood-emoji">🤯</div>
+                            <span class="mood-label">Stress</span>
+                        </div>
+                        <div class="mood-item" onclick="filterByMood('chill')">
+                            <div class="mood-emoji">😎</div>
+                            <span class="mood-label">Santai</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Shake Feature -->
+                <div class="shake-banner" onclick="triggerShakeSurprise()">
+                    <i data-lucide="smartphone" style="margin-bottom:5px; color:var(--primary);"></i>
+                    <div style="font-weight:700; color:var(--text-main);">Goyangkan HP!</div>
+                    <div style="font-size:0.8rem; color:var(--text-muted);">Dapatkan promo misterius</div>
+                </div>
+
+                <!-- Product List -->
+                <div class="mood-title" id="menu-anchor">Menu Tetangga</div>
+                
+                <!-- Category Filter (UPDATED) -->
+                <div class="categories-wrapper">
+                    <div class="categories" id="category-filter">
+                        <button class="cat-chip active" onclick="setCategory('all', this)">
+                            <i data-lucide="grid-2x2"></i> Semua
+                        </button>
+                        <button class="cat-chip" onclick="setCategory('coffee', this)">
+                            <i data-lucide="coffee"></i> Kopi
+                        </button>
+                        <button class="cat-chip" onclick="setCategory('non-coffee', this)">
+                            <i data-lucide="cup-soda"></i> Non-Kopi
+                        </button>
+                        <button class="cat-chip" onclick="setCategory('food', this)">
+                            <i data-lucide="croissant"></i> Makanan
+                        </button>
+                        <button class="cat-chip" onclick="setCategory('merch', this)">
+                            <i data-lucide="shopping-bag"></i> Merch
+                        </button>
+                    </div>
+                </div>
+
+                <div id="product-list"></div>
+            </div>
+
+            <!-- FAVORITES PAGE -->
+            <div id="page-favorites" class="page hidden">
+                <h2 style="font-family: var(--font-serif); margin-bottom: 20px;">Favorit Kamu</h2>
+                <div id="favorites-list"></div>
+                <div id="favorites-empty" class="hidden" style="text-align: center; color: var(--text-muted); margin-top: 50px;">
+                    <i data-lucide="star-off" style="margin-bottom: 10px; width: 40px; height: 40px;"></i>
+                    <p>Belum ada favorit nih.</p>
+                </div>
+            </div>
+            
+            <!-- HISTORY PAGE -->
+            <div id="page-history" class="page hidden">
+                <h2 style="font-family: var(--font-serif); margin-bottom: 20px;">Riwayat Pesanan</h2>
+                <div id="history-list"></div>
+                <div id="history-empty" class="hidden" style="text-align: center; color: var(--text-muted); margin-top: 50px;">
+                    <i data-lucide="clock" style="margin-bottom: 10px; width: 40px; height: 40px;"></i>
+                    <p>Belum ada riwayat pesanan.</p>
+                </div>
+            </div>
+
+            <!-- REWARDS PAGE -->
+            <div id="page-rewards" class="page hidden">
+                <h2 style="font-family: var(--font-serif); margin-bottom: 10px;">Tukar Poin</h2>
+                <div style="background:var(--primary); color:white; padding:20px; border-radius:16px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <div style="font-size:0.8rem; opacity:0.9;">Poin Kamu</div>
+                        <div style="font-size:2rem; font-weight:700;" id="rewards-points-display">0</div>
+                    </div>
+                    <i data-lucide="gift" size="40" style="opacity:0.8;"></i>
+                </div>
+                
+                <h3 style="font-size:1.1rem; margin-bottom:15px;">Voucher Tersedia</h3>
+                <div id="rewards-list">
+                    <!-- Injected via JS -->
+                </div>
+
+                <h3 style="font-size:1.1rem; margin:25px 0 15px;">Dompet Voucher Saya</h3>
+                <div id="my-vouchers-list">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+
+            <!-- SUCCESS/BREWING PAGE -->
+            <div id="page-success" class="page hidden" style="text-align: center; padding-top: 40px;">
+                <h2 id="status-title" style="font-family: var(--font-serif); margin-bottom: 10px;">Sedang Dibuat</h2>
+                <p id="status-desc" style="color:var(--text-muted); margin-bottom: 40px;">Pesananmu sedang diracik sepenuh hati.</p>
+                
+                <div class="brew-container" id="brew-animation-container">
+                    <div class="stream" id="brew-stream"></div>
+                    <div class="cup">
+                        <div class="liquid" id="brew-liquid"></div>
+                    </div>
+                </div>
+                
+                <!-- Ready State Icon (Hidden Initially) -->
+                <div id="ready-icon" class="hidden" style="margin-bottom: 40px;">
+                     <div class="success-check-anim" style="width: 100px; height: 100px; background: var(--success); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                        <i data-lucide="check" size="50" color="white"></i>
+                     </div>
+                </div>
+
+                <div style="margin-top: 40px;">
+                    <div style="font-size: 0.9rem; margin-bottom: 5px;">Estimasi Selesai</div>
+                    <div id="countdown-timer" style="font-size: 2rem; font-weight: 700; font-family: monospace;">00:05</div>
+                    <div id="order-number-display" style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px; display: none;">No. Antrian: <strong style="color: var(--primary);">#TK-0000</strong></div>
+                </div>
+                
+                <div style="background:var(--bg-body); padding:10px; border-radius:10px; margin-top:20px; display:inline-block;">
+                    <div style="font-size:0.8rem; color:var(--primary); font-weight:700;">+ <span id="earned-points">0</span> Tuku Points</div>
+                </div>
+
+                <!-- 10. Social -->
+                <button class="btn" style="margin-top: 20px; background: var(--bg-card); color: var(--text-main);" onclick="shareOrder()">
+                    <i data-lucide="share-2"></i> Bagikan ke Teman
+                </button>
+                <button class="btn" style="margin-top: 10px; background: transparent; color: var(--text-muted);" onclick="navTo('home')">
+                    Kembali ke Beranda
+                </button>
+            </div>
+
+        </div>
+
+        <!-- BOTTOM NAV -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" id="nav-home" onclick="navTo('home')"><i data-lucide="home"></i> Home</button>
+            <button class="nav-item" id="nav-menu" onclick="navTo('menu')"><i data-lucide="coffee"></i> Menu</button>
+            <button class="nav-item" id="nav-history" onclick="navTo('history')"><i data-lucide="clock"></i> History</button>
+            <button class="nav-item" id="nav-favorites" onclick="navTo('favorites')"><i data-lucide="star"></i> Favorit</button>
+        </nav>
+
+        <!-- CART SHEET (FIXED ID HERE) -->
+        <div class="modal-overlay" id="cart-overlay">
+            <!-- ADDED id="cart-sheet" TO THE MODAL SHEET DIV -->
+            <div class="modal-sheet" id="cart-sheet">
+                <h2>Keranjang</h2>
+                <div id="cart-items" style="margin: 20px 0;"></div>
+                <button class="btn" onclick="openPaymentModal()">Bayar Sekarang</button>
+                <button class="btn" style="background:transparent; color:var(--text-muted); margin-top:10px;" onclick="toggleCart()">Tutup</button>
+            </div>
+        </div>
+
+        <!-- PAYMENT MODAL -->
+        <div class="modal-overlay" id="payment-overlay">
+            <div class="modal-sheet">
+                <h2>Pembayaran</h2>
+                
+                <!-- Promo Section -->
+                <div style="margin-bottom: 20px;">
+                    <label style="font-size:0.85rem; font-weight:700; color:var(--text-muted);">Pakai Promo Hemat</label>
+                    <div style="display:flex; gap:10px; margin-top:5px;">
+                        <select id="promo-select" class="form-input" style="width:100%; padding:12px; border-radius:12px; border:1px solid var(--border); background:var(--bg-body);">
+                            <option value="">Pilih Voucher...</option>
+                            <!-- Injected by JS -->
+                        </select>
+                        <button class="btn-sm" style="background:var(--primary); color:white; border:none; border-radius:12px;" onclick="applyVoucher()">Pakai</button>
+                    </div>
+                    <div id="promo-status" style="font-size:0.8rem; margin-top:5px;"></div>
+                </div>
+
+                <p style="color:var(--text-muted); margin-bottom:10px; font-size:0.9rem;">Metode Pembayaran</p>
+                
+                <div class="payment-opt selected" onclick="selectPayment(this, 'QRIS')">
+                    <div class="payment-icon">📷</div>
+                    <div style="flex:1;">
+                        <div style="font-weight:700;">QRIS</div>
+                        <div style="font-size:0.8rem; color:var(--text-muted);">Scan QR Code</div>
+                    </div>
+                    <i data-lucide="check-circle" class="check" color="var(--primary)"></i>
+                </div>
+                
+                <div class="payment-opt" onclick="selectPayment(this, 'E-Wallet')">
+                    <div class="payment-icon">👛</div>
+                    <div style="flex:1;">
+                        <div style="font-weight:700;">E-Wallet</div>
+                        <div style="font-size:0.8rem; color:var(--text-muted);">Gopay, OVO, Dana</div>
+                    </div>
+                    <i data-lucide="circle" class="check" color="#ddd"></i>
+                </div>
+
+                <div class="payment-opt" onclick="selectPayment(this, 'Cash')">
+                    <div class="payment-icon">💵</div>
+                    <div style="flex:1;">
+                        <div style="font-weight:700;">Tunai</div>
+                        <div style="font-size:0.8rem; color:var(--text-muted);">Bayar di kasir</div>
+                    </div>
+                    <i data-lucide="circle" class="check" color="#ddd"></i>
+                </div>
+
+                <div style="border-top:1px dashed #ddd; margin:20px 0; padding-top:10px; display:flex; justify-content:space-between; font-weight:700; font-size:1.1rem;">
+                    <span>Total</span>
+                    <span id="payment-total">Rp 0</span>
+                </div>
+
+                <button class="btn" onclick="confirmPayment()">Konfirmasi Pembayaran</button>
+                <button class="btn" style="background:transparent; color:var(--text-muted); margin-top:10px;" onclick="closePaymentModal()">Batal</button>
+            </div>
+        </div>
+
+        <!-- 8. STORY MODE MODAL (With Customization) -->
+        <div class="modal-overlay" id="story-overlay">
+            <div class="modal-sheet" id="story-content">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // --- DATA ---
+    const PRODUCTS = [
+        { id: 0, name: "Es Kopi Susu Tetangga", category: "coffee", price: 20000, img: "☕", moods: ["happy", "tired"], story: "Gula aren asli, susu creamy, espresso blend Arabica.", flavor: { sweet: 80, body: 60, acid: 20 }, isFav: false },
+        { id: 1, name: "Kopi Hitam Aroma", category: "coffee", price: 18000, img: "🥃", moods: ["tired", "stress"], story: "Cold brew 12 jam. Aroma buah, rasa bersih.", flavor: { sweet: 0, body: 40, acid: 70 }, isFav: false },
+        { id: 2, name: "Earl Grey Milk Tea", category: "non-coffee", price: 25000, img: "🧋", moods: ["chill", "stress"], story: "Teh hitam bergamot dengan susu lembut.", flavor: { sweet: 60, body: 50, acid: 10 }, isFav: false },
+        { id: 3, name: "Secret: Kopi Awan", category: "coffee", price: 28000, img: "☁️", moods: ["secret"], story: "Foam susu setebal awan dengan hint vanilla.", flavor: { sweet: 50, body: 80, acid: 30 }, isFav: false },
+        // NEW ITEMS
+        { id: 4, name: "Roti Cokelat", category: "food", price: 12000, img: "🍞", moods: ["happy"], story: "Roti sobek lembut isi cokelat lumer.", flavor: { sweet: 90, body: 80, acid: 0 }, isFav: false },
+        { id: 5, name: "Arema (Arem-Arem)", category: "food", price: 15000, img: "🍙", moods: ["tired"], story: "Nasi isi daging sapi pedas gurih.", flavor: { sweet: 10, body: 90, acid: 0 }, isFav: false },
+        { id: 6, name: "Donat Kampoeng", category: "food", price: 8000, img: "🍩", moods: ["chill"], story: "Donat gula halus klasik.", flavor: { sweet: 60, body: 70, acid: 0 }, isFav: false },
+        { id: 7, name: "Tuku Tumbler", category: "merch", price: 150000, img: "🏺", moods: ["happy"], story: "Botol minum edisi terbatas. Tahan panas/dingin 8 jam.", flavor: { sweet: 0, body: 0, acid: 0 }, isFav: false },
+        { id: 8, name: "Tote Bag Tetangga", category: "merch", price: 85000, img: "👜", moods: ["chill"], story: "Tas kanvas kuat untuk belanja sehari-hari.", flavor: { sweet: 0, body: 0, acid: 0 }, isFav: false },
+        { id: 9, name: "House Blend Beans 250g", category: "merch", price: 95000, img: "📦", moods: ["stress"], story: "Biji kopi pilihan Tuku untuk seduh di rumah.", flavor: { sweet: 0, body: 0, acid: 0 }, isFav: false }
+    ];
+
+    const REWARDS = [
+        { id: 'r1', title: 'Diskon Rp 5.000', cost: 50, value: 5000, type: 'discount' },
+        { id: 'r2', title: 'Gratis Donat Kampoeng', cost: 80, value: 8000, type: 'discount' },
+        { id: 'r3', title: 'Diskon Rp 20.000', cost: 200, value: 20000, type: 'discount' }
+    ];
+
+    // Carousel Data
+    const HERO_SLIDES = [
+        { title: "Semangat Pagi!", desc: "Kopi Hitam Aroma pas buat mulai hari.", tag: "Rekomendasi Waktu" },
+        { title: "Promo Gajian!", desc: "Diskon 20% semua menu non-kopi.", tag: "Promo Spesial" },
+        { title: "Merch Baru", desc: "Tote bag & Tumbler edisi terbatas!", tag: "New Arrival" }
+    ];
+
+    // State Variables
+    let cart = [];
+    let orderHistory = [];
+    let userPoints = 0;
+    let myVouchers = []; // Stores redeemed vouchers
+    let activeVoucher = null;
+    
+    // Attempt to load from localStorage safely
+    try {
+        cart = JSON.parse(localStorage.getItem('tukuCart')) || [];
+        orderHistory = JSON.parse(localStorage.getItem('tukuHistory')) || [];
+        userPoints = parseInt(localStorage.getItem('tukuPoints')) || 100; // Give 100 pts start for demo
+        myVouchers = JSON.parse(localStorage.getItem('tukuVouchers')) || [];
+        
+        // Restore favorites state
+        const savedFavs = JSON.parse(localStorage.getItem('tukuFavs')) || [];
+        PRODUCTS.forEach(p => {
+            if(savedFavs.includes(p.id)) p.isFav = true;
+        });
+        
+    } catch(e) {
+        console.warn("LocalStorage access failed");
+    }
+    
+    let secretClicks = 0;
+    let currentSlide = 0;
+    let selectedPayment = "QRIS";
+    let countdownInterval;
+    let tempOptions = { size: 'regular', sugar: 'normal', ice: 'normal' };
+    let currentCategory = 'all';
+
+    // --- INITIALIZATION ---
+    document.addEventListener('DOMContentLoaded', () => {
+        lucide.createIcons();
+        applyTimeTheme();
+        renderProducts(PRODUCTS.filter(p => !p.moods.includes('secret'))); 
+        initCarousel();
+        updatePointsDisplay();
+        updateCartUI(); 
+        
+        // Initial Barista Greeting
+        setTimeout(() => showBarista("Selamat datang, Tetangga! Mau ngopi apa?", "👋"), 1000);
+    });
+    
+    function updatePointsDisplay() {
+        document.getElementById('user-points').innerText = `${userPoints} Pts`;
+        if(document.getElementById('rewards-points-display')) {
+            document.getElementById('rewards-points-display').innerText = userPoints;
+        }
+    }
+
+    // --- CAROUSEL LOGIC ---
+    function initCarousel() {
+        const container = document.getElementById('hero-slides-container');
+        const dotsContainer = document.getElementById('hero-dots');
+        
+        container.innerHTML = HERO_SLIDES.map((slide, index) => `
+            <div class="slide-content ${index === 0 ? 'active' : ''}" id="slide-${index}">
+                <div class="ritual-tag">${slide.tag}</div>
+                <h2>${slide.title}</h2>
+                <p>${slide.desc}</p>
+                <button style="background:white; color:var(--text-main); padding:8px 16px; border-radius:20px; border:none; font-weight:700;">
+                    Lihat
+                </button>
+            </div>
+        `).join('');
+
+        dotsContainer.innerHTML = HERO_SLIDES.map((_, index) => `
+            <div class="dot ${index === 0 ? 'active' : ''}" id="dot-${index}"></div>
+        `).join('');
+
+        setInterval(() => {
+            document.getElementById(`slide-${currentSlide}`).classList.remove('active');
+            document.getElementById(`dot-${currentSlide}`).classList.remove('active');
+            currentSlide = (currentSlide + 1) % HERO_SLIDES.length;
+            document.getElementById(`slide-${currentSlide}`).classList.add('active');
+            document.getElementById(`dot-${currentSlide}`).classList.add('active');
+        }, 5000);
+    }
+
+    // --- DYNAMIC THEME ENGINE ---
+    function applyTimeTheme() {
+        const hour = new Date().getHours();
+        const body = document.body;
+        if (hour >= 5 && hour < 11) {
+            body.setAttribute('data-time', 'morning');
+            HERO_SLIDES[0].title = "Semangat Pagi!";
+        } else if (hour >= 11 && hour < 17) {
+            body.setAttribute('data-time', 'afternoon');
+            HERO_SLIDES[0].title = "Rehat Siang Dulu.";
+        } else {
+            body.setAttribute('data-time', 'evening');
+            HERO_SLIDES[0].title = "Santai Sore.";
+        }
+        const firstSlide = document.querySelector('#slide-0 h2');
+        if(firstSlide) firstSlide.innerText = HERO_SLIDES[0].title;
+    }
+
+    // --- VIRTUAL BARISTA ---
+    function showBarista(msg, face) {
+        const bubble = document.getElementById('barista-msg');
+        const faceEl = document.getElementById('barista-face');
+        
+        bubble.innerText = msg;
+        faceEl.innerText = face;
+        bubble.classList.add('show');
+        
+        const island = document.getElementById('dynamic-island');
+        island.classList.add('active');
+        island.innerText = "Mas Tuku is typing...";
+
+        setTimeout(() => {
+            bubble.classList.remove('show');
+            island.classList.remove('active');
+            island.innerText = "";
+        }, 4000);
+    }
+
+    function baristaInteraction() {
+        const quotes = [
+            "Butuh rekomendasi? Coba goyangkan HP!",
+            "Jangan lupa senyum hari ini :)",
+            "Kopi hitam tanpa gula? Berani banget!",
+            "Ada menu rahasia lho... coba ketuk logo."
+        ];
+        const random = quotes[Math.floor(Math.random() * quotes.length)];
+        showBarista(random, "🤔");
+    }
+
+    // --- MOOD & CATEGORY FILTERING ---
+    function filterByMood(mood) {
+        const filtered = PRODUCTS.filter(p => p.moods.includes(mood));
+        renderProducts(filtered);
+        showBarista(`Nih pilihan buat yang lagi ${mood}!`, "✨");
+        scrollToMenu();
+    }
+
+    function setCategory(cat, el) {
+        currentCategory = cat;
+        // Visuals
+        document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        
+        const filtered = PRODUCTS.filter(p => {
+            const matchesCat = currentCategory === 'all' || p.category === currentCategory;
+            const notSecret = !p.moods.includes('secret');
+            return matchesCat && notSecret;
+        });
+        renderProducts(filtered);
+        // Re-init icons for category chips that might have been re-rendered? No, they are static.
+        // But need to ensure lucide scans if anything dynamic.
+    }
+    
+    function scrollToMenu() {
+        document.querySelector('.app-content').scrollTo({
+            top: document.getElementById('menu-anchor').offsetTop - 100,
+            behavior: 'smooth'
+        });
+    }
+
+    // --- SECRET MENU UNLOCK ---
+    function handleSecretTap() {
+        secretClicks++;
+        const logo = document.getElementById('secret-trigger');
+        logo.style.transform = `scale(${1 + secretClicks * 0.1})`;
+        
+        if (secretClicks === 5) {
+            showBarista("Ssst... Kamu membuka Menu Rahasia!", "🤫");
+            const secretItems = PRODUCTS.filter(p => p.moods.includes('secret'));
+            renderProducts([...PRODUCTS.filter(p => !p.moods.includes('secret')), ...secretItems]);
+            logo.style.color = "var(--primary)";
+            navigator.vibrate([100, 50, 100]); 
+        }
+    }
+
+    // --- SHAKE SURPRISE ---
+    function triggerShakeSurprise() {
+        const banner = document.querySelector('.shake-banner');
+        banner.style.animation = 'none';
+        banner.offsetHeight; 
+        banner.style.animation = "shake 0.5s";
+        
+        setTimeout(() => {
+            showBarista("Diskon 50% untuk Kopi Susu! Kode: GOYANGTUKU", "🎉");
+            navigator.vibrate(200);
+        }, 500);
+    }
+
+    // --- FAVORITE LOGIC (FIXED) ---
+    function toggleFavorite(e, id) {
+        e.stopPropagation();
+        const p = PRODUCTS.find(x => x.id === id);
+        p.isFav = !p.isFav;
+        
+        // Save to storage
+        const favIds = PRODUCTS.filter(x => x.isFav).map(x => x.id);
+        localStorage.setItem('tukuFavs', JSON.stringify(favIds));
+        
+        const isFavPage = !document.getElementById('page-favorites').classList.contains('hidden');
+        if (isFavPage) {
+            renderFavorites();
+        } else {
+             const btn = e.currentTarget;
+             if(p.isFav) {
+                 btn.classList.add('active');
+                 btn.innerHTML = `<i data-lucide="star" fill="#FFC107" color="#FFC107"></i>`;
+             } else {
+                 btn.classList.remove('active');
+                 btn.innerHTML = `<i data-lucide="star"></i>`;
+             }
+             lucide.createIcons();
+        }
+        
+        showBarista(p.isFav ? "Disimpan ke Favorit!" : "Dihapus dari Favorit.", "❤️");
+    }
+
+    function renderFavorites() {
+        const list = document.getElementById('favorites-list');
+        const empty = document.getElementById('favorites-empty');
+        const favs = PRODUCTS.filter(p => p.isFav);
+        
+        list.innerHTML = '';
+        
+        if (favs.length === 0) {
+            empty.classList.remove('hidden');
+        } else {
+            empty.classList.add('hidden');
+            favs.forEach(p => {
+                const el = document.createElement('div');
+                el.className = 'product-card';
+                el.onclick = () => openStoryMode(p.id);
+                el.innerHTML = `
+                    <div class="p-img">${p.img}</div>
+                    <div class="p-info">
+                        <div class="p-title">${p.name}</div>
+                        <div style="font-size:0.8rem; color:var(--text-muted);">Rp ${p.price.toLocaleString()}</div>
+                    </div>
+                    <button class="fav-btn-card active" onclick="toggleFavorite(event, ${p.id})">
+                        <i data-lucide="star" fill="#FFC107" color="#FFC107"></i>
+                    </button>
+                `;
+                list.appendChild(el);
+            });
+            lucide.createIcons();
+        }
+    }
+    
+    // --- REWARDS LOGIC ---
+    function renderRewards() {
+        const list = document.getElementById('rewards-list');
+        const myVouchersList = document.getElementById('my-vouchers-list');
+        
+        // Available Rewards
+        list.innerHTML = REWARDS.map(r => `
+            <div class="reward-card">
+                <div class="reward-info">
+                    <h4>${r.title}</h4>
+                    <p class="pts-cost">${r.cost} Pts</p>
+                </div>
+                <button class="btn-redeem" onclick="redeemReward('${r.id}')">Tukar</button>
+            </div>
+        `).join('');
+        
+        // My Vouchers
+        if(myVouchers.length === 0) {
+            myVouchersList.innerHTML = '<p style="color:var(--text-muted); font-size:0.8rem; text-align:center;">Belum ada voucher.</p>';
+        } else {
+            myVouchersList.innerHTML = myVouchers.map(v => `
+                <div class="reward-card" style="background:#FFF8E1; border-color:#FFB74D;">
+                    <div class="reward-info">
+                        <h4>${v.title}</h4>
+                        <p style="color:#F57C00;">Tersedia</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+        updatePointsDisplay();
+    }
+    
+    function redeemReward(id) {
+        const reward = REWARDS.find(r => r.id === id);
+        if(userPoints >= reward.cost) {
+            userPoints -= reward.cost;
+            myVouchers.push(reward);
+            
+            localStorage.setItem('tukuPoints', userPoints);
+            localStorage.setItem('tukuVouchers', JSON.stringify(myVouchers));
+            
+            renderRewards();
+            showBarista("Voucher berhasil ditukar!", "🎁");
+        } else {
+            showBarista("Poin kamu belum cukup nih.", "🥲");
+        }
+    }
+    
+    // --- PAYMENT FLOW ---
+    function openPaymentModal() {
+        if(cart.length === 0) return;
+        closeCart();
+        
+        // Populate Vouchers Dropdown
+        const select = document.getElementById('promo-select');
+        select.innerHTML = '<option value="">Pilih Voucher...</option>';
+        if(myVouchers.length > 0) {
+            myVouchers.forEach((v, idx) => {
+                select.innerHTML += `<option value="${idx}">${v.title}</option>`;
+            });
+        }
+        
+        updatePaymentTotal();
+        document.getElementById('payment-overlay').classList.add('open');
+    }
+    
+    function applyVoucher() {
+        const select = document.getElementById('promo-select');
+        const status = document.getElementById('promo-status');
+        
+        if(select.value !== "") {
+            activeVoucher = myVouchers[select.value];
+            status.innerHTML = `<span style="color:var(--success)">Voucher terpasang! Hemat Rp ${activeVoucher.value.toLocaleString()}</span>`;
+        } else {
+            activeVoucher = null;
+            status.innerHTML = '';
+        }
+        updatePaymentTotal();
+    }
+    
+    function updatePaymentTotal() {
+        const subtotal = cart.reduce((acc, item) => acc + item.totalPrice, 0);
+        const discount = activeVoucher ? activeVoucher.value : 0;
+        const total = Math.max(0, subtotal - discount);
+        
+        document.getElementById('payment-total').innerText = `Rp ${total.toLocaleString()}`;
+    }
+
+    function closePaymentModal() {
+        document.getElementById('payment-overlay').classList.remove('open');
+        activeVoucher = null; // Reset voucher on close
+        document.getElementById('promo-status').innerHTML = '';
+    }
+
+    function selectPayment(el, method) {
+        selectedPayment = method;
+        document.querySelectorAll('.payment-opt').forEach(opt => {
+            opt.classList.remove('selected');
+            opt.querySelector('.check').setAttribute('color', '#ddd');
+            opt.querySelector('.check').setAttribute('data-lucide', 'circle');
+        });
+        
+        el.classList.add('selected');
+        el.querySelector('.check').setAttribute('color', 'var(--primary)');
+        el.querySelector('.check').setAttribute('data-lucide', 'check-circle');
+        lucide.createIcons();
+    }
+
+    function confirmPayment() {
+        // If voucher used, remove from wallet
+        if(activeVoucher) {
+            const idx = myVouchers.indexOf(activeVoucher);
+            if (idx > -1) {
+                myVouchers.splice(idx, 1);
+                localStorage.setItem('tukuVouchers', JSON.stringify(myVouchers));
+            }
+        }
+        
+        closePaymentModal();
+        startProcessing();
+    }
+
+    function startProcessing() {
+        document.getElementById('page-home').classList.add('hidden');
+        document.getElementById('page-favorites').classList.add('hidden');
+        document.getElementById('page-history').classList.add('hidden');
+        document.getElementById('page-rewards').classList.add('hidden');
+        document.getElementById('page-success').classList.remove('hidden');
+        document.getElementById('pay-bar').classList.remove('visible'); 
+        
+        // Reset UI
+        document.getElementById('status-title').innerText = "Sedang Dibuat";
+        document.getElementById('status-desc').innerText = "Pesananmu sedang diracik sepenuh hati.";
+        document.getElementById('brew-animation-container').classList.remove('hidden');
+        document.getElementById('ready-icon').classList.add('hidden');
+        document.getElementById('order-number-display').style.display = 'none';
+        
+        const orderId = Math.floor(1000 + Math.random() * 9000);
+        document.querySelector('#order-number-display strong').innerText = `#TK-${orderId}`;
+        
+        setTimeout(() => { document.getElementById('brew-stream').style.height = "100%"; }, 500);
+        setTimeout(() => { document.getElementById('brew-liquid').style.height = "80%"; }, 1000);
+
+        let timeLeft = 5; 
+        const timerEl = document.getElementById('countdown-timer');
+        
+        clearInterval(countdownInterval);
+        countdownInterval = setInterval(() => {
+            timeLeft--;
+            timerEl.innerText = `00:0${timeLeft}`;
+            
+            if (timeLeft <= 0) {
+                clearInterval(countdownInterval);
+                finishOrder(orderId);
+            }
+        }, 1000);
+        
+        showBarista("Pembayaran Berhasil! Pesananmu masuk antrian.", "✅");
+    }
+    
+    function finishOrder(orderId) {
+        document.getElementById('status-title').innerText = "Pesanan Siap!";
+        document.getElementById('status-desc').innerText = "Silakan ambil di counter pickup.";
+        document.getElementById('brew-animation-container').classList.add('hidden');
+        document.getElementById('ready-icon').classList.remove('hidden');
+        
+        document.getElementById('order-number-display').style.display = 'block';
+        document.getElementById('countdown-timer').innerText = "SELESAI";
+        
+        let total = cart.reduce((acc, item) => acc + item.totalPrice, 0);
+        if(activeVoucher) total -= activeVoucher.value;
+        total = Math.max(0, total);
+        
+        const earned = Math.floor(total / 10000);
+        userPoints += earned;
+        updatePointsDisplay();
+        document.getElementById('earned-points').innerText = earned;
+        
+        // Save to LocalStorage
+        const now = new Date();
+        orderHistory.push({
+            id: orderId,
+            date: now.toLocaleDateString(),
+            time: now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+            items: [...cart],
+            total: total
+        });
+        
+        localStorage.setItem('tukuHistory', JSON.stringify(orderHistory));
+        localStorage.setItem('tukuPoints', userPoints);
+        
+        cart = [];
+        localStorage.removeItem('tukuCart'); // Clear stored cart
+        updateCartUI();
+        
+        showBarista(`Kopi kamu siap! Kamu dapat ${earned} poin!`, "☕");
+        
+        document.getElementById('brew-stream').style.height = "0";
+        document.getElementById('brew-liquid').style.height = "0";
+        
+        lucide.createIcons();
+    }
+
+    // --- CUSTOMIZATION LOGIC ---
+    function selectOption(type, value, el) {
+        tempOptions[type] = value;
+        const section = el.closest('.custom-section');
+        section.querySelectorAll('.custom-chip').forEach(c => c.classList.remove('selected'));
+        el.classList.add('selected');
+    }
+
+    // --- STORY MODE & PRODUCT ---
+    function openStoryMode(id) {
+        const p = PRODUCTS.find(prod => prod.id === id);
+        tempOptions = { size: 'regular', sugar: 'normal', ice: 'normal' };
+        
+        const overlay = document.getElementById('story-overlay');
+        const content = document.getElementById('story-content');
+        
+        content.innerHTML = `
+            <div style="text-align:center; margin-bottom:20px;">
+                <div style="font-size:4rem;">${p.img}</div>
+                <h2 style="margin-top:10px;">${p.name}</h2>
+                <div style="font-weight:700; color:var(--primary);">Rp ${p.price.toLocaleString()}</div>
+            </div>
+            <p style="line-height:1.6; color:var(--text-main); margin-bottom:20px; font-size:0.9rem;">${p.story}</p>
+            <div style="margin-bottom:20px;">
+                <div class="custom-section">
+                    <div class="custom-title">Ukuran</div>
+                    <div class="custom-chips">
+                        <div class="custom-chip selected" onclick="selectOption('size', 'regular', this)">Regular</div>
+                        <div class="custom-chip" onclick="selectOption('size', 'large', this)">Large (+3k)</div>
+                    </div>
+                </div>
+                <!-- Hide Sugar/Ice for Food/Merch -->
+                ${p.category === 'coffee' || p.category === 'non-coffee' ? `
+                <div class="custom-section">
+                    <div class="custom-title">Gula</div>
+                    <div class="custom-chips">
+                        <div class="custom-chip selected" onclick="selectOption('sugar', 'normal', this)">Normal</div>
+                        <div class="custom-chip" onclick="selectOption('sugar', 'less', this)">Less Sugar</div>
+                        <div class="custom-chip" onclick="selectOption('sugar', 'none', this)">No Sugar</div>
+                    </div>
+                </div>
+                <div class="custom-section">
+                    <div class="custom-title">Es Batu</div>
+                    <div class="custom-chips">
+                        <div class="custom-chip selected" onclick="selectOption('ice', 'normal', this)">Normal</div>
+                        <div class="custom-chip" onclick="selectOption('ice', 'less', this)">Less Ice</div>
+                        <div class="custom-chip" onclick="selectOption('ice', 'none', this)">No Ice</div>
+                    </div>
+                </div>
+                ` : ''}
+            </div>
+            <button class="btn" onclick="addToCart(${p.id}); closeStoryMode()">Tambah ke Keranjang</button>
+            <button class="btn" style="background:transparent; color:var(--text-muted); margin-top:5px;" onclick="closeStoryMode()">Tutup</button>
+        `;
+        overlay.classList.add('open');
+    }
+
+    function closeStoryMode() {
+        document.getElementById('story-overlay').classList.remove('open');
+    }
+
+    // --- SOCIAL SHARE ---
+    function shareOrder() {
+        if (navigator.share) {
+            navigator.share({
+                title: 'Tuku Ngopi',
+                text: 'Gue lagi minum Kopi Tuku nih! Enak banget.',
+                url: window.location.href,
+            });
+        } else {
+            showBarista("Link disalin! Kirim ke temanmu.", "📋");
+        }
+    }
+
+    // --- CORE RENDER LOGIC ---
+    function renderProducts(list) {
+        const container = document.getElementById('product-list');
+        container.innerHTML = '';
+        list.forEach(p => {
+            const el = document.createElement('div');
+            el.className = 'product-card';
+            el.onclick = () => openStoryMode(p.id);
+            el.innerHTML = `
+                <div class="p-img">${p.img}</div>
+                <div class="p-info">
+                    <div class="p-title">${p.name}</div>
+                    <div style="font-size:0.8rem; color:var(--text-muted);">Rp ${p.price.toLocaleString()}</div>
+                    <div class="flavor-mini">
+                        <div class="flavor-dot ${p.flavor.sweet > 30 ? 'fill':''}"></div>
+                        <div class="flavor-dot ${p.flavor.sweet > 60 ? 'fill':''}"></div>
+                        <div class="flavor-dot ${p.flavor.body > 50 ? 'fill':''}"></div>
+                    </div>
+                </div>
+                <button class="fav-btn-card ${p.isFav ? 'active' : ''}" onclick="toggleFavorite(event, ${p.id})">
+                    <i data-lucide="star" ${p.isFav ? 'fill="#FFC107" color="#FFC107"' : ''}></i>
+                </button>
+            `;
+            container.appendChild(el);
+        });
+        lucide.createIcons();
+    }
+
+    // --- HISTORY RENDER LOGIC ---
+    function renderHistory() {
+        const list = document.getElementById('history-list');
+        const empty = document.getElementById('history-empty');
+        list.innerHTML = '';
+        
+        if (orderHistory.length === 0) {
+            empty.classList.remove('hidden');
+        } else {
+            empty.classList.add('hidden');
+            [...orderHistory].reverse().forEach(order => {
+                const el = document.createElement('div');
+                el.className = 'history-item';
+                el.innerHTML = `
+                    <div>
+                        <div class="history-date">${order.date} • ${order.time}</div>
+                        <div class="history-id">#TK-${order.id}</div>
+                        <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
+                            ${order.items.length} item(s)
+                        </div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div class="history-status">Selesai</div>
+                        <div class="history-price">Rp ${order.total.toLocaleString()}</div>
+                    </div>
+                `;
+                list.appendChild(el);
+            });
+        }
+    }
+
+    function addToCart(id) {
+        const p = PRODUCTS.find(x => x.id === id);
+        let finalPrice = p.price;
+        if(tempOptions.size === 'large') finalPrice += 3000;
+        
+        const cartItem = {
+            ...p,
+            options: { ...tempOptions },
+            totalPrice: finalPrice
+        };
+        
+        cart.push(cartItem);
+        localStorage.setItem('tukuCart', JSON.stringify(cart));
+        showBarista(`${p.name} (${tempOptions.size}) masuk keranjang!`, "🛒");
+        updateCartUI();
+    }
+
+    function updateCartUI() {
+        const payBar = document.getElementById('pay-bar');
+        const payTotal = document.getElementById('pay-bar-total');
+        if (cart.length > 0) {
+            const total = cart.reduce((acc, item) => acc + item.totalPrice, 0);
+            payTotal.innerText = `Rp ${total.toLocaleString()}`;
+            payBar.classList.add('visible');
+        } else {
+            payBar.classList.remove('visible');
+        }
+    }
+
+    function closeCart() {
+        const sheet = document.getElementById('cart-sheet');
+        const overlay = document.getElementById('cart-overlay');
+        if(sheet) sheet.classList.remove('open');
+        if(overlay) overlay.classList.remove('open');
+    }
+
+    function toggleCart() {
+        const overlay = document.getElementById('cart-overlay');
+        const sheet = document.getElementById('cart-sheet');
+        const container = document.getElementById('cart-items');
+        
+        if (overlay.classList.contains('open')) {
+            closeCart();
+        } else {
+            container.innerHTML = cart.length ? cart.map(item => `
+                <div style="display:flex; justify-content:space-between; margin-bottom:15px; border-bottom:1px solid #eee; padding-bottom:10px;">
+                    <div>
+                        <div style="font-weight:700;">${item.name}</div>
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">
+                            ${item.options.size}
+                        </div>
+                    </div>
+                    <div style="font-weight:600;">Rp ${item.totalPrice.toLocaleString()}</div>
+                </div>
+            `).join('') : '<div style="text-align:center; color:gray;">Kosong nih.</div>';
+            
+            overlay.classList.add('open');
+            sheet.classList.add('open');
+        }
+    }
+    
+    function navTo(page) {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        const navBtn = document.getElementById(`nav-${page}`);
+        if(navBtn) navBtn.classList.add('active');
+
+        // Hide all pages first
+        document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+
+        if (page === 'menu') {
+            document.getElementById('page-home').classList.remove('hidden');
+            scrollToMenu();
+            return;
+        }
+
+        // Show selected page
+        document.getElementById(`page-${page}`).classList.remove('hidden');
+
+        if(page === 'favorites') renderFavorites();
+        if(page === 'history') renderHistory();
+        if(page === 'rewards') renderRewards();
+        
+        document.querySelector('.app-content').scrollTo(0,0);
+        // Ensure category icons render
+        if (page === 'home' || page === 'menu') {
+            lucide.createIcons();
+        }
+    }
+</script>
+
+</body>
+</html>
